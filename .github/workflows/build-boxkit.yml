@@ -1,6 +1,6 @@
 name: build-boxkit
 on:
-  workflow_dispatch: # allow manually triggering builds
+  workflow_dispatch:  # allow manually triggering builds
   pull_request:
     branches:
       - main
@@ -12,16 +12,16 @@ on:
       - '!**.md'
       - '!.editorconfig'
       - '!.github/**'
-      - '.github/workflows/build-boxkit.yml'
+      - .github/workflows/build-boxkit.yml
       - '!LICENSE'
       - '!renovate.json'
   schedule:
     - cron: '0 0 * * TUE'
 
 env:
-    IMAGE_TAGS: latest
-    IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
-    IMAGE_CACHE_REPOSITORY: buildah-cache
+  IMAGE_TAGS: latest
+  IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+  IMAGE_CACHE_REPOSITORY: buildah-cache
 
 jobs:
   push-ghcr:
@@ -39,7 +39,7 @@ jobs:
     steps:
       # Remove unused stuff to free disk space on runner
       - name: Free disk space
-        uses: endersonmenezes/free-disk-space@2a22f8c59cae9cddae7194b33e6b92d023b2b4b8 # v4.0.0
+        uses: endersonmenezes/free-disk-space@2a22f8c59cae9cddae7194b33e6b92d023b2b4b8  # v4.0.0
         with:
           remove_android: true
           remove_dotnet: true
@@ -49,17 +49,17 @@ jobs:
           # enable to free another ~5 GiB for the price of another ~90s delay
           # remove_packages: "azure-cli google-cloud-cli microsoft-edge-stable google-chrome-stable firefox postgresql* temurin-* *llvm* mysql* dotnet-sdk-*"
           remove_packages_one_command: true
-          remove_folders: "/usr/share/swift /usr/share/miniconda /usr/share/az* /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/powershell /usr/local/julia /usr/local/aws-cli /usr/local/aws-sam-cli /usr/share/gradle"
-          rm_cmd: "rmz"  # see https://github.com/SUPERCILEX/fuc for more info
+          remove_folders: /usr/share/swift /usr/share/miniconda /usr/share/az* /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/powershell /usr/local/julia /usr/local/aws-cli /usr/local/aws-sam-cli /usr/share/gradle
+          rm_cmd: rmz  # see https://github.com/SUPERCILEX/fuc for more info
           testing: false
 
       # Clone code to runner
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       # Build metadata
       - name: Prepare metadata
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6.2.0
         id: meta
         with:
           images: |
@@ -73,12 +73,12 @@ jobs:
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f  # v4.6.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      
+
       - name: Set Buildah `extra-args`
         id: buildah_args
         shell: bash
@@ -95,7 +95,7 @@ jobs:
 
       - name: Build image
         id: build_image
-        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
+        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034  # v3.1.0
         with:
           containerfiles: |
             ./ContainerFiles/${{ matrix.containerfile }}
@@ -119,7 +119,7 @@ jobs:
           EOF
 
       - name: Push to GHCR
-        uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3.0.0
+        uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37  # v3.0.0
         if: github.event_name != 'pull_request'
         id: push
         with:
