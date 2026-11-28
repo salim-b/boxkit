@@ -13,30 +13,30 @@ add-apt-repository ppa:git-core/ppa
 # add additional APT package sources
 ## Claude Desktop, cf. https://code.claude.com/docs/en/desktop-linux
 curl --fail \
-     --location \
-     --output=/etc/apt/keyrings/claude-desktop.asc \
-     --show-error \
-     --silent \
-     https://downloads.claude.ai/claude-desktop/key.asc
+  --location \
+  --output=/etc/apt/keyrings/claude-desktop.asc \
+  --show-error \
+  --silent \
+  https://downloads.claude.ai/claude-desktop/key.asc
 echo "deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/claude-desktop.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" >/etc/apt/sources.list.d/claude-desktop.list
 ## rig, cf. https://rig.r-lib.org/install.html
 curl --fail \
-     --location \
-     --output-dir=/etc/apt/keyrings \
-     --remote-name \
-     --show-error \
-     --silent \
-     https://rig.r-pkg.org/deb/rig.gpg
-echo 'deb [signed-by=/etc/apt/keyrings/rig.gpg] http://rig.r-pkg.org/deb rig main' > /etc/apt/sources.list.d/rig.list
+  --location \
+  --output-dir=/etc/apt/keyrings \
+  --remote-name \
+  --show-error \
+  --silent \
+  https://rig.r-pkg.org/deb/rig.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/rig.gpg] http://rig.r-pkg.org/deb rig main' >/etc/apt/sources.list.d/rig.list
 
 # update DEB packages via APT
 apt-get update && apt-get upgrade --assume-yes
 
 # install TinyTeX's dummy DEB package to avoid `texlive-*` packages being automatically installed, cf. https://yihui.org/tinytex/faq/#faq-7
 curl --location \
-     --remote-name \
-     --silent \
-     'https://github.com/rstudio/tinytex-releases/releases/download/daily/texlive-local.deb' \
+  --remote-name \
+  --silent \
+  'https://github.com/rstudio/tinytex-releases/releases/download/daily/texlive-local.deb' \
   && apt-get install --assume-yes --no-install-recommends ./texlive-local.deb \
   && rm texlive-local.deb
 
@@ -80,6 +80,7 @@ curl --location --header "Authorization: Bearer ${GITHUB_TOKEN}" --silent 'https
 
 # install additional DEB packages via deb-get
 # TODO: remove the `sd '(^CODENAMES_SUPPORTED=...` lines once https://github.com/wimpysworld/deb-get/pull/1801 has landed
+# shellcheck disable=SC2016
 deb-get update \
   && sd '(^CODENAMES_SUPPORTED=".*?) ?resolute' '$1' /etc/deb-get/01-main.d/dra \
   && sd '(^CODENAMES_SUPPORTED="[^"]+)' '$1 resolute' /etc/deb-get/01-main.d/dra \
@@ -108,12 +109,12 @@ deb-get update \
 
 # install Google Chrome (while we can't use Ungoogled Chromium)
 curl --location \
-     --remote-name \
-     --silent \
-     "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" \
+  --remote-name \
+  --silent \
+  "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" \
   && apt-get install --assume-yes ./google-chrome-stable_current_amd64.deb \
   && rm google-chrome-stable_current_amd64.deb
- 
+
 # change mise settings install additional CLI tools
 mise settings locked_scopes project
 mise settings minimum_release_age 0s # required for the `@latest` ref below
@@ -123,7 +124,7 @@ mise use --global go:github.com/entireio/external-agents/agents/entire-agent-goo
 ## set root user's mise config system-wide
 mkdir --parents /etc/mise && mv "$HOME/.config/mise/config.toml" /etc/mise/config.toml
 ## make mise data dir primary user owned (to allow post-hoc tool installations)
-chown --recursive 1000:1000 "${MISE_DATA_DIR}"
+chown --recursive 1000:1000 "$MISE_DATA_DIR"
 
 # remove APT cache
 rm --force --recursive /var/lib/apt/lists/*
@@ -146,9 +147,9 @@ update-locale \
 # install custom RStudio theme
 mkdir --parents /etc/rstudio/themes
 curl --location \
-     --output-dir /etc/rstudio/themes \
-     --remote-name \
-     https://raw.githubusercontent.com/salim-b/rscodeio/interim-merge/inst/resources/rscodeio_tomorrow_night_bright.rstheme
+  --output-dir /etc/rstudio/themes \
+  --remote-name \
+  https://raw.githubusercontent.com/salim-b/rscodeio/interim-merge/inst/resources/rscodeio_tomorrow_night_bright.rstheme
 chmod a+r /etc/rstudio/themes/*
 
 # restore env vars
