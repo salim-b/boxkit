@@ -10,8 +10,8 @@ Scorecard](https://api.scorecard.dev/projects/github.com/ublue-os/boxkit/badge)]
 [boxkit](https://github.com/ublue-os/boxkit) is a set of GitHub actions and skeleton files to build custom toolbox and
 distrobox images. ***This repository is a fork heavily customized to @salim-b's needs.***
 
-Note that boxkit can be used independently of Fedora or uBlue OS. boxkit requires you atleast understand the basics of
-[ContainerFiles](https://www.mankier.com/5/Containerfile) and [shell scripting.](https://www.shellscript.sh/)
+Note that boxkit can be used independently of Fedora or uBlue OS. boxkit requires you to at least understand the basics
+of [ContainerFiles](https://www.mankier.com/5/Containerfile) and [shell scripting](https://www.shellscript.sh/).
 
 ## Base images
 
