@@ -34,4 +34,3 @@ if (!file.exists(file.path(tinytex_dir, ".tinytex"))) {
     tinytex::reinstall_tinytex(bundle = tinytex_bundle)
   }
 }
-
