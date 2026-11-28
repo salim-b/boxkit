@@ -1,0 +1,108 @@
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+
+local mdGlobs = List("**/*.md", "**/*.markdown")
+
+local linters = new Mapping<String, Step> {
+  // -disable-indent-size: padding here is marker/string-driven (Markdown list indents, quoted
+  // string continuations), so the indent_size multiple rule is noise - shell indentation is the
+  // shfmt step's job (.editorconfig). Every other EditorConfig rule stays in force.
+  ["editorconfig-checker"] = (Builtins.editorconfig_checker) {
+    check {
+      command {
+        argv = List("editorconfig-checker", "-disable-indent-size", "{{files}}")
+      }
+    }
+    fix {
+      command {
+        argv = List("editorconfig-checker", "-disable-indent-size", "--fix", "{{files}}")
+      }
+    }
+  }
+  ["shellcheck"] = Builtins.shellcheck
+  ["shfmt"] = Builtins.shfmt 
+  ["shellharden"] = Builtins.shellharden
+  // jactionlint (maintained actionlint fork, hk builtin): workflows, composite actions and
+  // Dependabot config. Profile and per-rule policy live in .github/jactionlint.yaml (applies to
+  // hk, CI and editors alike; `default` = actionlint checks + zizmor-parity regular-persona rules).
+  ["jactionlint"] = Builtins.jactionlint
+  // zizmor (GitHub Actions security audit, hk builtin). Mode follows the environment: a token
+  // (GH_TOKEN/GITHUB_TOKEN/ZIZMOR_GITHUB_TOKEN) enables zizmor's four online-only audits
+  // (impostor-commit, known-vulnerable-actions, ref-confusion, stale-action-refs); without one,
+  // the audit is fully offline. CI passes its default GITHUB_TOKEN for the strongest audit
+  // (lint.yaml check job). Rule policy: .github/zizmor.yml. -qq trims zizmor's tracing noise
+  // (version banner, per-file completion notices, offline-mode and YAML-anchors beta notices -
+  // anchors are used by design); findings render regardless of verbosity.
+  ["zizmor"] = (Builtins.zizmor) {
+    check {
+      command {
+        argv = List("zizmor", "-qq", "--no-progress", "{{files}}")
+      }
+    }
+    fix {
+      command {
+        argv = List("zizmor", "-qq", "--no-progress", "--fix", "{{files}}")
+      }
+    }
+  }
+  // ryl (Rust yamllint re-implementation, configured in .ryl.toml)
+  ["ryl-format"] {
+    types = List("yaml")
+    exclude = List(".mise/locks/**", "*.enc.env.yaml")
+    check =
+      "ryl format --check --config-data 'output = { standard = { path = \"-\" } }' {{files}} 2>/dev/null"
+    fix = "ryl format {{files}}"
+  }
+  ["ryl-lint"] = (Builtins.ryl) {
+    check_diff = null
+    check_after_diff = false
+    check_list_files = null
+    check {
+      command {
+        argv = List("ryl", "check", "--strict", "{{files}}")
+      }
+    }
+    fix {
+      command {
+        argv = List("ryl", "check", "--fix", "--strict", "{{files}}")
+      }
+    }
+  }
+  // tombi (TOML linter/formatter): schemas bind per-file via `#:schema` top directives
+  // (strict mode – unknown keys are errors).
+  ["tombi-format"] = Builtins.tombi_format
+  // tombi exits 0 on its warn-severity rules by default, so --error-on-warnings makes them gate-fail
+  ["tombi-lint"] = (Builtins.tombi) {
+    check {
+      command {
+        argv = List("tombi", "lint", "--quiet", "--error-on-warnings", "{{files}}")
+      }
+    }
+  }
+  ["panache-format"] {
+    glob = mdGlobs
+    check = "panache format --check {{files}}"
+    fix = "panache format {{files}}"
+  }
+  // Semantic lint (references, heading hierarchy, ...); not auto-fixable.
+  ["panache-lint"] {
+    glob = mdGlobs
+    check = "panache lint {{files}}"
+  }
+  ["final-newline"] = Builtins.newlines
+}
+
+steps = linters
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+}
