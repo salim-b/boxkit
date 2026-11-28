@@ -1,0 +1,6 @@
+# zizmor (https://docs.zizmor.sh/) configuration – read by the hk `zizmor` step
+
+rules:
+  dependabot-cooldown:
+    config:
+      days: 3
