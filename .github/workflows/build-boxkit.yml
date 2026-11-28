@@ -18,6 +18,11 @@ on:
   schedule:
     - cron: '0 0 * * TUE'
 
+# supersedes older runs of the same pull request or branch instead of queueing them
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 env:
   IMAGE_TAGS: latest
   IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
@@ -27,6 +32,7 @@ jobs:
   push-ghcr:
     name: Build and push image
     runs-on: ubuntu-26.04
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
@@ -76,6 +82,8 @@ jobs:
       # Clone code to runner
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       # Build metadata
       - name: Prepare metadata
@@ -106,9 +114,9 @@ jobs:
           {
             echo 'extra_args<<EOF'
             echo '--secret=id=GITHUB_TOKEN,src=/tmp/github_token.txt'
-            echo '--cache-from=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_CACHE_REPOSITORY }}'
+            echo "--cache-from=$IMAGE_REGISTRY/$IMAGE_CACHE_REPOSITORY"
             if [[ "${{ github.event_name }}" != "pull_request" || "${{ github.event.pull_request.head.repo.fork }}" != "true" ]]; then
-              echo '--cache-to=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_CACHE_REPOSITORY }}'
+              echo "--cache-to=$IMAGE_REGISTRY/$IMAGE_CACHE_REPOSITORY"
             fi
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
@@ -151,5 +159,8 @@ jobs:
           sigstore-private-key: ${{ secrets.SIGNING_SECRET }}
 
       - name: Echo outputs
-        run: |
-          echo "${{ toJSON(steps.push.outputs) }}"
+        # pass the expansion through the environment instead of template-
+        # expanding it into the script (zizmor template-injection)
+        env:
+          PUSH_OUTPUTS: ${{ toJSON(steps.push.outputs) }}
+        run: echo "$PUSH_OUTPUTS"
