@@ -79,7 +79,7 @@ curl --location --header "Authorization: Bearer ${GITHUB_TOKEN}" --silent 'https
 #   && rm --recursive --force /tmp/deb-get-build
 
 # install additional DEB packages via deb-get
-# TODO: remove the `sd '(^CODENAMES_SUPPORTED=...` lines once https://github.com/wimpysworld/deb-get/pull/1801 has landed
+# TODO: remove the `sd '(^CODENAMES_SUPPORTED=...` lines once https://github.com/wimpysworld/deb-get/pull/2241 has landed
 # shellcheck disable=SC2016
 deb-get update \
   && sd '(^CODENAMES_SUPPORTED=".*?) ?resolute' '$1' /etc/deb-get/01-main.d/dra \
