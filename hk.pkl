@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtins.pkl"
 
 local mdGlobs = List("**/*.md", "**/*.markdown")
 
@@ -22,10 +22,10 @@ local linters = new Mapping<String, Step> {
   ["shellcheck"] = Builtins.shellcheck
   ["shfmt"] = Builtins.shfmt 
   ["shellharden"] = Builtins.shellharden
-  // jactionlint (maintained actionlint fork, hk builtin): workflows, composite actions and
-  // Dependabot config. Profile and per-rule policy live in .github/jactionlint.yaml (applies to
+  // arbitre (actionlint fork, formerly jactionlint; hk builtin): workflows, composite actions and
+  // Dependabot config. Profile and per-rule policy live in .github/arbitre.yaml (applies to
   // hk, CI and editors alike; `default` = actionlint checks + zizmor-parity regular-persona rules).
-  ["jactionlint"] = Builtins.jactionlint
+  ["arbitre"] = Builtins.arbitre
   // zizmor (GitHub Actions security audit, hk builtin). Mode follows the environment: a token
   // (GH_TOKEN/GITHUB_TOKEN/ZIZMOR_GITHUB_TOKEN) enables zizmor's four online-only audits
   // (impostor-commit, known-vulnerable-actions, ref-confusion, stale-action-refs); without one,

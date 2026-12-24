@@ -2,7 +2,7 @@ name: Lint workflows
 
 # Validates all GitHub Actions workflow files on pull requests and pushes to
 # `main`:
-# - jactionlint: workflow syntax, expression and shell checks, plus GitHub
+# - arbitre: workflow syntax, expression and shell checks, plus GitHub
 #   Actions security audits (superset of actionlint; implements zizmor's
 #   audits)
 # - zizmor: GitHub Actions security audit with confidence grading, offline
@@ -11,7 +11,8 @@ name: Lint workflows
 # NOTE: The job IDs `jactionlint` and `zizmor` are the names of the status
 # checks required on `main` (branch protection ruleset) for the Dependabot
 # auto-merge setup (see dependabot-auto-merge.yml). Renaming these jobs
-# breaks that setup.
+# breaks that setup. The `jactionlint` job keeps its old ID (now powered by
+# arbitre); rename it only together with the branch protection ruleset.
 
 on:
   pull_request:
@@ -35,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/jactionlint@78d575f30adb2ba976bff105df28d1c152f2b14e  # v2.7.1
+      - uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5  # v3.1.0
 
   zizmor:
     runs-on: ubuntu-latest
