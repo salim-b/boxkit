@@ -8,11 +8,10 @@ name: Lint workflows
 # - zizmor: GitHub Actions security audit with confidence grading, offline
 #   archived-repository detection and Dependabot config audits
 #
-# NOTE: The job IDs `jactionlint` and `zizmor` are the names of the status
+# NOTE: The job IDs `arbitre` and `zizmor` are the names of the status
 # checks required on `main` (branch protection ruleset) for the Dependabot
 # auto-merge setup (see dependabot-auto-merge.yml). Renaming these jobs
-# breaks that setup. The `jactionlint` job keeps its old ID (now powered by
-# arbitre); rename it only together with the branch protection ruleset.
+# breaks that setup.
 
 on:
   pull_request:
@@ -27,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  jactionlint:
+  arbitre:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

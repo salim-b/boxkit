@@ -2,7 +2,7 @@ name: Dependabot auto-merge
 
 # Enables GitHub's native auto-merge on Dependabot pull requests so they merge
 # themselves once all merge requirements on `main` are met (currently: the
-# required `jactionlint` and `zizmor` status checks, see `lint.yml`). This
+# required `arbitre` and `zizmor` status checks, see `lint.yml`). This
 # workflow only *requests* the merge – GitHub performs the merge itself and
 # never before the requirements pass.
 #
@@ -17,7 +17,7 @@ name: Dependabot auto-merge
 #
 # Repository settings this depends on (cannot be configured via repo files):
 # 1. Settings → General → Pull Requests → "Allow auto-merge" enabled.
-# 2. Branch protection ruleset on `main` requiring the `jactionlint` and
+# 2. Branch protection ruleset on `main` requiring the `arbitre` and
 #    `zizmor` checks (without any merge requirement, auto-merge would merge
 #    immediately).
 # 3. Settings → Actions → General → "Allow GitHub Actions to create and
