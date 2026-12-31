@@ -1,7 +1,7 @@
 # Salims custom OCI distrobox containers
 
 [![OpenSSF
-Scorecard](https://api.scorecard.dev/projects/github.com/ublue-os/boxkit/badge)](https://scorecard.dev/viewer/?uri=github.com/ublue-os/boxkit)
+Scorecard](https://api.scorecard.dev/projects/github.com/salim-b/boxkit/badge)](https://scorecard.dev/viewer/?uri=github.com/salim-b/boxkit)
 
 [![build-boxkit](https://github.com/salim-b/boxkit/actions/workflows/build-boxkit.yml/badge.svg)](https://github.com/salim-b/boxkit/actions/workflows/build-boxkit.yml)
 
